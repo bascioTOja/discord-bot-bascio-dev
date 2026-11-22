@@ -13,10 +13,11 @@ class AskLLMCommands(commands.Cog):
 
     @app_commands.command(name="ask_llm", description="Ask the LLM a question")
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
-    async def ask_llm(self, interaction: discord.Interaction, prompt: str):
+    async def ask_llm(self, interaction: discord.Interaction, prompt: str, context: str | None = None):
+        payload_prompt = f"Context: {context}\n\n{prompt}" if context else prompt
         auth_token = self.bot.db.get_token(str(interaction.user.id))
         payload = {
-            "prompt": prompt
+            "prompt": payload_prompt
         }
 
         try:
