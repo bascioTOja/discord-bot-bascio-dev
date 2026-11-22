@@ -1,10 +1,12 @@
 import logging
-from glob import glob
+from pathlib import Path
 
 import duckdb
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
 
 
 class Database:
@@ -65,12 +67,12 @@ class Database:
             "SELECT 1 FROM information_schema.tables WHERE table_name = 'migrations';"
         ).fetchone())
         applied_migrations = [item[0] for item in self.conn.execute("SELECT name FROM migrations;").fetchall()] if table_exists else []
-        all_migrations = glob(r"migrations\*.sql")
+        all_migrations = sorted(MIGRATIONS_DIR.glob("*.sql"))
 
         if len(applied_migrations) != len(all_migrations):
             logger.info("Applying migrations...")
             for migration in all_migrations:
-                migration_name = migration.split("\\")[-1]
+                migration_name = migration.name
                 if migration_name not in applied_migrations:
                     with open(migration, "r") as f:
                         sql = f.read()

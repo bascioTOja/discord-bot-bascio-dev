@@ -5,10 +5,12 @@ import discord
 from dataclasses import dataclass
 from typing import Optional
 from discord.ext import commands
-from glob import glob
+from pathlib import Path
 
 import db
 from config import Config
+
+COGS_DIR = Path(__file__).resolve().parent / "cogs"
 
 logger = logging.getLogger(__name__)
 
@@ -32,8 +34,7 @@ class BotApp(commands.Bot):
         logger.info("Synced application commands (global)")
 
     async def load_cogs(self) -> None:
-        cogs = glob(r"cogs\*.py")
-        cogs = [cog.replace("\\", ".").replace(".py", "") for cog in cogs if cog != r"cogs\__init__.py"]
+        cogs = [f"cogs.{path.stem}" for path in sorted(COGS_DIR.glob("*.py")) if path.name != "__init__.py"]
 
         for cog in cogs:
             try:
