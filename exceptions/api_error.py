@@ -8,6 +8,12 @@ class ApiError(Exception):
         self.status_code = status_code
         self.details = details
 
-    async def send(self, interaction: Interaction) -> None:
+    def text(self) -> str:
         details_txt = f" Details: {self.details}" if self.details is not None else ""
-        await interaction.followup.send(f"{self.message}{details_txt}", ephemeral=True)
+        return f"{self.message}{details_txt}"
+
+    async def send(self, interaction: Interaction) -> None:
+        if interaction.response.is_done():
+            await interaction.followup.send(self.text(), ephemeral=True)
+        else:
+            await interaction.response.send_message(self.text(), ephemeral=True)
