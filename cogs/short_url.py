@@ -518,6 +518,7 @@ class ShortUrlCommands(commands.Cog):
         return [app_commands.Choice(name=slug, value=slug) for slug in unique[:25]]
 
     @app_commands.command(name="short", description="Open the URL shortener panel")
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     async def short(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True, thinking=True)
         api = self._api(interaction)
@@ -530,6 +531,7 @@ class ShortUrlCommands(commands.Cog):
         view.message = await interaction.followup.send(embed=view.embed(), view=view, ephemeral=True, wait=True)
 
     @app_commands.command(name="short_new", description="Shorten a new URL")
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(destination_url="Target (long) URL to shorten", slug="Optional custom slug. If empty, a random one is generated.")
     async def short_new(self, interaction: discord.Interaction, destination_url: str, slug: str | None = None) -> None:
         await interaction.response.defer(ephemeral=True, thinking=True)
@@ -545,6 +547,7 @@ class ShortUrlCommands(commands.Cog):
     short_new.autocomplete("slug")(_free_slugs)
 
     @app_commands.command(name="short_list", description="List all your shortened URLs")
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     async def short_list(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True, thinking=True)
         api = self._api(interaction)
@@ -557,6 +560,7 @@ class ShortUrlCommands(commands.Cog):
         view.message = await interaction.followup.send(embed=view.embed(), view=view, ephemeral=True, wait=True)
 
     @app_commands.command(name="short_update", description="Change the destination and/or slug of one of your links")
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(slug="Link to update", destination_url="New destination URL", new_slug="New slug (the old one keeps redirecting)")
     async def short_update(self, interaction: discord.Interaction, slug: str, destination_url: str | None = None, new_slug: str | None = None) -> None:
         if not (destination_url or "").strip() and not (new_slug or "").strip():
@@ -577,6 +581,7 @@ class ShortUrlCommands(commands.Cog):
     short_update.autocomplete("slug")(_own_slugs)
 
     @app_commands.command(name="short_delete", description="Delete one of your shortened URLs")
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(slug="Link to delete")
     async def short_delete(self, interaction: discord.Interaction, slug: str) -> None:
         await interaction.response.defer(ephemeral=True, thinking=True)
